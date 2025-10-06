@@ -1,54 +1,71 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Browser Docking — PDB → PDBQT → Webina (Single-file Shell)</title>
-  <meta name="description" content="A one-file GitHub Pages shell that lets you dock in the browser using Webina and convert PDB to PDBQT client-side." />
-  <style>
-    :root{--bg:#0b0c10;--panel:#11141a;--border:#1f2833;--txt:#eaeaea;--accent:#66fcf1}
-    *{box-sizing:border-box}
-    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--txt)}
-    header{padding:14px 18px;border-bottom:1px solid var(--border)}
-    h1{margin:0;font-size:18px;font-weight:600}
-    .wrap{display:flex;gap:10px; padding:10px; height:calc(100vh - 60px)}
-    .pane{flex:1 1 0; min-width:320px; display:flex; flex-direction:column}
-    .card{background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:12px; margin:0 0 8px 0}
-    .hint{font-size:13px;opacity:.95;line-height:1.45}
-    a{color:var(--accent);text-decoration:none}
-    a:hover{text-decoration:underline}
-    code{background:#0f1621; padding:2px 6px; border-radius:6px}
-    iframe{flex:1; width:100%; border:none; border-radius:12px; background:var(--bg)}
-    footer{padding:8px 12px; font-size:12px; opacity:.85; text-align:center; border-top:1px solid var(--border)}
-    ul{margin:.4rem 0 .2rem 1.1rem}
-  </style>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Bioinformatika • Dr. Ahmed M. Sayed Lab — Browser Docking</title>
+<meta name="description" content="Bioinformatika — Dr. Ahmed M. Sayed Lab. Single-file GUI for in-browser docking with Webina (AutoDock Vina). Convert PDB→PDBQT, then dock fully client-side.">
+<style>
+  :root{--bg:#0b0c10;--panel:#11141a;--border:#1f2833;--txt:#eaeaea;--accent:#66fcf1}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--txt)}
+  header{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .brand{display:flex;flex-direction:column}
+  .brand .company{font-size:20px;font-weight:700;letter-spacing:.3px}
+  .brand .lab{font-size:14px;opacity:.9}
+  .tag{font-size:12px;background:#0f1621;border:1px solid var(--border);border-radius:999px;padding:6px 10px}
+  .wrap{display:flex;gap:10px;padding:10px;height:calc(100vh - 76px)}
+  .pane{flex:1 1 0;min-width:320px;display:flex;flex-direction:column}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px;margin:0 0 8px 0}
+  .hint{font-size:13px;opacity:.95;line-height:1.45}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  code{background:#0f1621;padding:2px 6px;border-radius:6px}
+  iframe{flex:1;width:100%;border:none;border-radius:12px;background:#0b0c10}
+  .fallback{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:10px;border:2px dashed var(--border);border-radius:12px;padding:16px}
+  .btn{display:inline-block;padding:10px 14px;border:1px solid var(--border);border-radius:10px;background:#0f1621;color:var(--txt)}
+  .btn:hover{background:#122034}
+  ul{margin:.4rem 0 .2rem 1.1rem}
+</style>
 </head>
 <body>
   <header>
-    <h1>Browser Docking GUI — Accept <code>.pdb</code> → Convert to <code>.pdbqt</code> → Dock with Webina</h1>
+    <div class="brand">
+      <div class="company">Bioinformatika</div>
+      <div class="lab">Dr. Ahmed M. Sayed Lab — Computational Biology & Drug Discovery</div>
+    </div>
+    <div class="tag">Browser Docking (Webina • AutoDock Vina • Client-side)</div>
   </header>
 
   <div class="wrap">
-    <!-- Left: PDBQTConvert (PDB/SDF/MOL2 → PDBQT) -->
+    <!-- Left: Converter (PDB/SDF/MOL2 → PDBQT) with graceful fallback -->
     <section class="pane">
       <div class="card">
-        <strong>Step 1 — Convert PDB → PDBQT (client-side)</strong>
+        <strong>Step 1 — Convert PDB → PDBQT</strong>
         <div class="hint">
-          Upload your <em>PDB</em> receptor and ligand here, then download the generated <em>PDBQT</em> files.
-          Next, drop those <em>PDBQT</em> files into the Webina panel on the right to run docking in your browser.
-          <ul>
-            <li>For strict pH (e.g., 7.4) or advanced protonation/typing, prepare offline with tools like PDB2PQR/PropKa, Open&nbsp;Babel, or Meeko, then load the PDBQT in Webina.</li>
-            <li>Large systems will take longer to convert/dock depending on your CPU.</li>
-          </ul>
+          Docking requires <em>PDBQT</em>. Use the converter below. If it cannot load, follow the fallback instructions.
         </div>
       </div>
-      <!-- Official hosted converter; if this ever blocks embedding, self-host the app instead -->
-      <iframe
-        title="PDBQTConvert"
-        src="https://durrantlab.pitt.edu/pdbqtconvert/"
-        referrerpolicy="no-referrer"
-        allow="clipboard-write;"
-      ></iframe>
+
+      <!-- Try to embed a converter; if it fails, we show a fallback panel -->
+      <iframe id="convFrame" title="PDB→PDBQT Converter"
+              src="https://durrantlab.pitt.edu/pdbqtconvert/"></iframe>
+
+      <div id="convFallback" class="fallback" style="display:none">
+        <div><strong>Converter could not be embedded.</strong></div>
+        <div class="hint">
+          Some sites block framing (security headers) or the URL changed. Prepare <em>PDBQT</em> with reputable tools, then use the Webina panel on the right:
+          <ul>
+            <li><a href="https://vina.scripps.edu/" target="_blank" rel="noopener">AutoDock/AutoDock Vina docs (PDBQT prep)</a></li>
+            <li><a href="https://autodock.scripps.edu/resources/adt/" target="_blank" rel="noopener">AutoDockTools / MGLTools (official PDB↔PDBQT)</a></li>
+            <li><a href="https://openbabel.org/docs/dev/FileFormats/PDBQT.html" target="_blank" rel="noopener">Open Babel PDBQT format help</a></li>
+          </ul>
+          After preparation, upload the <code>.pdbqt</code> receptor and ligand to Webina and run docking.
+        </div>
+        <div>
+          <a class="btn" href="https://durrantlab.pitt.edu/webina/" target="_blank" rel="noopener">Open Webina in a new tab</a>
+        </div>
+      </div>
     </section>
 
     <!-- Right: Webina (AutoDock Vina in the browser) -->
@@ -56,23 +73,23 @@
       <div class="card">
         <strong>Step 2 — Dock with Webina (Vina in the browser)</strong>
         <div class="hint">
-          Drop the converted <em>receptor.pdbqt</em> and <em>ligand.pdbqt</em> here. Adjust grid center/size and parameters
-          (<code>exhaustiveness</code>, <code>num_modes</code>, etc.), then run docking. Download poses/logs or visualize in-page.
+          Drop <em>receptor.pdbqt</em> and <em>ligand.pdbqt</em> here. Adjust grid center/size and parameters
+          (<code>exhaustiveness</code>, <code>num_modes</code>, etc.), then run. Results download locally.
         </div>
       </div>
-      <!-- Official hosted Webina app -->
-      <iframe
-        title="Webina"
-        src="https://durrantlab.pitt.edu/webina/"
-        referrerpolicy="no-referrer"
-        allow="clipboard-write;"
-      ></iframe>
+      <iframe title="Webina" src="https://durrantlab.pitt.edu/webina/"></iframe>
     </section>
   </div>
 
-  <footer>
-    Powered by <a href="https://durrantlab.pitt.edu/webina/">Webina</a> (AutoDock Vina compiled to WebAssembly, runs entirely in your browser) and
-    <a href="https://durrantlab.pitt.edu/pdbqtconvert/">PDBQTConvert</a>. Host this single file on GitHub Pages.
-  </footer>
+<script>
+  // If the converter iframe fails to load (404 or frame blocked), show the fallback panel.
+  const conv = document.getElementById('convFrame');
+  const fb   = document.getElementById('convFallback');
+  let ok = false;
+  conv.addEventListener('load', () => { ok = true; });              // if it loads, great
+  conv.addEventListener('error', () => { ok = false; fb.style.display='flex'; });
+  // Also guard with a timeout: if still not marked ok after 3s, assume failure.
+  setTimeout(() => { if (!ok) fb.style.display = 'flex'; }, 3000);
+</script>
 </body>
 </html>
